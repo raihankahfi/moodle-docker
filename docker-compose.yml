@@ -1,0 +1,38 @@
+version: "3.9"
+
+services:
+  moodle:
+    build: .
+    container_name: moodle
+    ports:
+      - "8080:80"
+    volumes:
+      - ./moodle:/var/www/html
+      - ./moodledata:/var/moodledata
+    depends_on:
+      - moodle-db
+      - jobe
+
+  moodle-db:
+    image: mariadb:10.6
+    container_name: moodle-db
+    environment:
+      MYSQL_ROOT_PASSWORD: mariadbpass
+      MYSQL_DATABASE: moodle_old
+      MYSQL_USER: moodleuser
+      MYSQL_PASSWORD: moodlepass
+    volumes:
+      - ./dbdata:/var/lib/mysql
+
+  jobe:
+    image: trampgeek/jobeinabox:latest
+    container_name: jobe
+    ports:
+      - "4000:80"
+    environment:
+      - JOBE_SECRET=secretkey123
+    restart: always
+
+volumes:
+  dbdata:
+  moodledata:
